@@ -1,0 +1,44 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eg
+spec:
+  gatewayClassName: eg
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 8888
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: spring-backend
+spec:
+  parentRefs:
+  - name: eg
+  rules:                        # ← removed hostnames, matches all
+  - backendRefs:
+    - group: "gateway.envoyproxy.io"
+      kind: Backend
+      name: my-spring-app
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: my-spring-app
+spec:
+  endpoints:
+  - fqdn:
+      hostname: service1        # ← your docker-compose service name
+      port: 8080                # ← your Spring Boot port
