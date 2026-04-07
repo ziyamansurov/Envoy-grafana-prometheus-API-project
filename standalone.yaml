@@ -19,3 +19,7 @@ logging:
     default: info
 extensionApis:
   enableBackend: true
+admin:
+  address:
+    host: 0.0.0.0      # ← change from 127.0.0.1 to 0.0.0.0
+    port: 19000
